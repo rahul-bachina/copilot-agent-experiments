@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "assemble_review_pack.schema.json",
+  "title": "Assemble a financial-crime review pack",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["alert_id", "as_of"],
+  "properties": {
+    "alert_id": {"type": "string", "minLength": 1, "maxLength": 64},
+    "as_of": {"type": "string", "minLength": 10, "maxLength": 10},
+    "synthetic": {"type": "boolean"}
+  }
+}
