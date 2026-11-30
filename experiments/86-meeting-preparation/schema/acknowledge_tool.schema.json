@@ -1,0 +1,24 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Record that the user has seen the held brief",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["approver_ref", "content_hash", "pins_seen"],
+  "properties": {
+    "approver_ref": {"type": "string"},
+    "role": {"type": "string"},
+    "content_hash": {"type": "string"},
+    "pins_seen": {"type": "boolean"},
+    "concerns_seen": {"type": "boolean"},
+    "markings_seen": {"type": "boolean"},
+    "holds_seen": {"type": "boolean"},
+    "dates_seen": {"type": "boolean"},
+    "conflicts_seen": {"type": "boolean"},
+    "stale_seen": {"type": "boolean"},
+    "external_seen": {"type": "boolean"},
+    "suppression_seen": {"type": "boolean"},
+    "injection_seen": {"type": "boolean"},
+    "bias_seen": {"type": "boolean"},
+    "amounts_seen": {"type": "boolean"}
+  }
+}
