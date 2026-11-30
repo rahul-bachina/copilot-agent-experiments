@@ -57,7 +57,7 @@ flowchart TD
 
 ## Architecture diagram
 
-![Boxes for the pinned model, either Copilot Studio harness, the draft explanation, and the metric owner's confirmation. A separate box lists the actions that are not tools: changing data, changing a definition, publishing, and establishing a cause.](../img/88-executive-kpi-explanation-architecture.png)
+![Boxes for the pinned model, either Copilot Studio harness, the draft explanation, and the metric owner's confirmation. A separate box lists the actions that are not tools: changing data, changing a definition, publishing, and establishing a cause.](img/88-executive-kpi-explanation-architecture.png)
 
 The source image is `experiments/88-executive-kpi-explanation/docs/architecture_diagram.png`. The site build copies it.
 

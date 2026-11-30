@@ -277,6 +277,9 @@ DIAGRAMS = {
     "experiments/87-financial-crime-alert-review/docs/architecture_diagram.png": (
         "experiments/img/87-financial-crime-alert-review-architecture.png"
     ),
+    "experiments/88-executive-kpi-explanation/docs/architecture_diagram.png": (
+        "experiments/img/88-executive-kpi-explanation-architecture.png"
+    ),
 }
 
 
