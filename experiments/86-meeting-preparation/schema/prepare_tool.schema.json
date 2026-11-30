@@ -1,0 +1,16 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Prepare a read-only meeting brief",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["synthetic", "user_id", "meeting_id", "permitted_sources", "as_of", "confirmation_id"],
+  "properties": {
+    "synthetic": {"type": "boolean", "const": true},
+    "user_id": {"type": "string"},
+    "meeting_id": {"type": "string"},
+    "permitted_sources": {"type": "array", "items": {"type": "string"}},
+    "as_of": {"type": "string"},
+    "confirmation_id": {"type": "string"},
+    "scope_hash": {"type": "string"}
+  }
+}

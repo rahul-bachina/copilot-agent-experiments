@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Confirm a meeting and the sources the brief may use",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["synthetic", "user_id", "approver_ref", "meeting_id", "permitted_sources", "as_of", "pins_seen"],
+  "properties": {
+    "synthetic": {"type": "boolean", "const": true},
+    "user_id": {"type": "string"},
+    "approver_ref": {"type": "string"},
+    "role": {"type": "string"},
+    "meeting_id": {"type": "string"},
+    "permitted_sources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["calendar", "directory", "email", "onedrive", "prior_meeting", "sharepoint", "teams"]
+      }
+    },
+    "as_of": {"type": "string"},
+    "pins_seen": {"type": "boolean", "const": true}
+  }
+}

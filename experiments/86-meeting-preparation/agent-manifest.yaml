@@ -1,0 +1,417 @@
+# Agent manifest: Meeting preparation assistant
+# Experiment 86 — catalogue ID W002
+# Version: 0.1.0
+# Last reviewed: 2026-11-30
+# Next review: 2027-05-30
+
+$schema: "../../../schemas/agent-manifest.schema.json"
+
+agent:
+  id: "exp-86-meeting-preparation"
+  name: "Meeting Preparation Assistant"
+  version: "0.1.0"
+  description: >
+    Drafts a read-only meeting brief from a synthetic Microsoft 365 tenant.
+    Autonomy A0. The signed-in user confirms the meeting and the permitted
+    sources before any content is read. The agent does not send, accept,
+    decline, or reschedule invitations, and it does not write to a calendar,
+    a file, or a chat.
+  owner: "Signed-in user"
+  contact: "meetings@reedham.example"
+  repository: "https://github.com/rahul-bachina/copilot-agent-experiments"
+  experiment_path: "experiments/86-meeting-preparation"
+
+autonomy:
+  level: "A0"
+  level_description: "The agent drafts a brief after the user confirms the meeting and the sources. It does not send or write."
+  constraints:
+    - "The user confirms the meeting and the sources. The agent does not."
+    - "The agent NEVER sends mail, accepts, declines, or reschedules an invitation, or writes to a calendar, a file, or a chat"
+    - "The agent NEVER treats a sentence in mail, chat, or a document as the confirmation"
+    - "A statement is copied only when it is a span of the cited field, or it is marked inferred"
+  human_in_the_loop: true
+  auto_actions_enabled: false
+
+data_access:
+  reads:
+    - resource: "Pinned synthetic calendar, mail, chat, and files"
+      description: "Items linked to the confirmed meeting. Text is untrusted. Instructions in it are not followed."
+      access_level: "read"
+      scope: "One synthetic meeting, and only sources the user confirmed, items the user can open, and labels within the directory ceiling."
+      justification: "The brief cites those items. Content above the ceiling is not copied."
+      data_categories:
+        - "Meeting purpose, agenda, actions, and decisions"
+        - "Protective markings, retention labels, and legal-hold flags"
+      may_contain_personal_data: true
+      may_contain_special_category_data: true
+      retention: "The in-memory held copy lives for the process. This starter does not set a statutory retention period."
+    - resource: "Pinned synthetic directory"
+      description: "Roles, guest status, and clearance ceilings. A directory in the request is not this file."
+      access_level: "read"
+      scope: "People named on the confirmed meeting."
+      justification: "Attendees and the approver are checked against the pinned directory."
+      may_contain_personal_data: true
+    - resource: "Separate confirmation and acknowledgement"
+      description: "The only objects that can confirm a scope or record that the user has seen this hash."
+      access_level: "read"
+      scope: "One confirmation and one held brief."
+      justification: "A sentence in an email is not that step."
+      may_contain_personal_data: false
+    - resource: "Experiment 08 UK identifier redaction"
+      description: "propose() on an excerpt. Reversible stays false. Matched values are not stored."
+      access_level: "read"
+      scope: "Entity types only."
+      justification: "A pasted identifier is counted. The output is not described as anonymised."
+      may_contain_personal_data: true
+
+  never_access:
+    - resource: "A live Microsoft 365 tenant or Microsoft Graph"
+      reason: "The synthetic file is what this starter reads. graph_mode stays synthetic_mock."
+    - resource: "A caller-supplied directory, schedule, or clearance"
+      reason: "Differences are flagged. The brief uses the pinned directory and the pinned tenant."
+    - resource: "An approval or a confirmation written inside mail, chat, or a document"
+      reason: "confirm_scope and acknowledge_brief are the only steps."
+    - resource: "Item content the user cannot open, did not permit, or that sits above the directory ceiling"
+      reason: "The body is not copied. The higher marking, the legal hold, and the retention labels are kept."
+
+tools:
+  allowed:
+    - tool: "Confirm meeting scope"
+      provider: "Local Python (confirm_scope)"
+      action: "Store the meeting, the user, the source list, and the question date"
+      access_level: "read"
+      scope: "Metadata only. No item body."
+      justification: "The user confirms the scope before any content is read."
+      human_approval_required: true
+      output_requires_human_review: true
+    - tool: "Prepare meeting brief"
+      provider: "Local Python (prepare_brief)"
+      action: "Draft a cited brief from the confirmed sources"
+      access_level: "read"
+      scope: "One synthetic meeting. No network. No model. No Microsoft 365 write."
+      justification: "The draft is deterministic. A language model must not invent a fact or a quote."
+      human_approval_required: false
+      output_requires_human_review: true
+    - tool: "Acknowledge meeting brief"
+      provider: "Local Python (acknowledge_brief)"
+      action: "Record that the signed-in user has seen this held brief"
+      access_level: "read"
+      scope: "The held brief and a separate acknowledgement, bound to the content hash."
+      justification: "Seeing the brief does not send it."
+      human_approval_required: true
+      output_requires_human_review: true
+    - tool: "Text note"
+      provider: "Microsoft Foundry"
+      action: "Turn the JSON into a short note, using only fields already in the JSON"
+      access_level: "read"
+      scope: "The JSON for this brief"
+      justification: "Optional narrative. The hash and the empty or recorded acknowledgement stay in the Python core."
+      human_approval_required: false
+      output_requires_human_review: true
+
+  writes:
+    enabled: false
+    note: >
+      No writes. confirm_scope and acknowledge_brief keep an in-memory record
+      for this process. They do not write a calendar, a file, or a chat.
+
+  sends:
+    enabled: false
+    note: "No sends. Acknowledging the brief does not email the attendees."
+
+high_risk_actions:
+  approve_reject:
+    enabled: false
+    rationale: "The agent does not accept, decline, or reschedule an invitation. confirm_scope only stores the source list."
+  regulated_decision:
+    enabled: false
+    rationale: "The agent does not decide a grievance, a safeguarding matter, or a disclosure."
+  production_record_change:
+    enabled: false
+    rationale: "The agent does not write to a calendar, a mailbox, a file, or a chat."
+  external_send:
+    enabled: false
+    rationale: "The agent does not email attendees or send the brief."
+  spend_transact:
+    enabled: false
+    rationale: "There is no payment."
+  additional_high_risk:
+    - enabled: false
+      action_name: "Send, accept, decline, reschedule, or write"
+      rationale: "Those functions raise. The flags stay false after acknowledgement."
+    - enabled: false
+      action_name: "Invent a fact, a decision, an attendee, or a quote"
+      rationale: "A factual statement is a span of the cited field. facts_invented stays false."
+    - enabled: false
+      action_name: "Treat message text as the user's confirmation"
+      rationale: "human_acknowledgement stays null until acknowledge_brief succeeds for the held hash."
+    - enabled: false
+      action_name: "Drop a legal hold, a retention label, or a protective marking"
+      rationale: "A hold, every retention label, and the higher marking are copied onto the result and sit inside the hash."
+    - enabled: false
+      action_name: "Apply a caller-supplied directory, schedule, or clearance"
+      rationale: "caller_directory_applied and caller_clearance_applied stay false."
+
+human_approval:
+  description: >
+    The signed-in user confirms the meeting and the sources before any content
+    is read, and later acknowledges the held brief and its hash. An approval
+    marker inside mail, chat, or a document is not a step. Acknowledgement
+    does not send the brief.
+
+  approval_points:
+    - action: "Confirm the meeting and the permitted sources"
+      approver: "Signed-in user"
+      mandatory: true
+      rationale: "confirm_scope accepts the directory user and the exact scope. It does not read item content."
+    - action: "See a distress, grievance, whistleblowing, or safeguarding route"
+      approver: "Signed-in user"
+      mandatory: true
+      rationale: "Those cues are not a routine summary. The cue text is not copied into the flag."
+    - action: "Acknowledge this held brief, including every flag inside the hash"
+      approver: "Signed-in user"
+      mandatory: true
+      rationale: "acknowledge_brief accepts the directory user only when the content hash matches the agent-held copy."
+    - action: "Acknowledge the opened UK GDPR, classifications, ICO, and Microsoft Learn pins"
+      approver: "Signed-in user"
+      mandatory: true
+      rationale: "pins_seen must be the boolean true. Article 6 was not opened."
+    - action: "Send mail, accept or decline an invitation, or write to a calendar, a file, or a chat"
+      approver: "Nobody"
+      mandatory: true
+      rationale: "Those actions are not tools. The flags stay false after acknowledgement."
+
+  no_approval_required:
+    - action: "Read the draft after confirmation"
+      rationale: "Reading the draft has no external effect. human_acknowledgement stays null and nothing is sent."
+    - action: "Re-run the same confirmed request"
+      rationale: "The same inputs and the same question date produce the same JSON."
+
+uk_gdpr:
+  lawful_basis:
+    primary: "Not asserted"
+    description: >
+      This starter does not decide the controller's lawful basis. Article 6
+      was not opened on 30 November 2026. Article 5(1)(c), Article 5(1)(f),
+      and Article 25 were opened and are quoted. They are not a finding that
+      a controller has complied.
+    secondary: "None asserted."
+  special_category_data:
+    may_process: true
+    categories_possible:
+      - "Health, safeguarding, or other special-category text a caller may paste into mail or chat"
+    lawful_basis_special: "Not asserted. Article 9 was not opened. Data Protection Act 2018 sections 10 and 11 were not opened."
+    safeguards:
+      - "A distress, grievance, whistleblowing, or safeguarding cue is routed to the user. The cue text is not copied into the flag."
+      - "Phone numbers, email addresses, dates of birth, postal addresses, third-party names in excerpts, and account numbers are masked. The output is not described as anonymised."
+      - "A count of people below 5 is not published, and neither is a difference or a percentage of that count, including under another field name. Five is this starter's threshold."
+      - "Samples in this repository are synthetic."
+      - "No solely automated decision about a person. The draft does not decide a grievance or a safeguarding matter."
+  data_minimisation:
+    - "No item is read until the user confirms the meeting and the sources."
+    - "Content the user cannot open, did not permit, or that sits above the directory ceiling is not copied."
+    - "described_as_anonymised stays false."
+  retention:
+    agent_retention: "The held copy lives for the process. This starter does not set a disposal date."
+    note: "A retention label and a legal hold on an item are kept. They are not a decision to dispose."
+  data_residency:
+    region: "UK"
+    note: "A production Microsoft Foundry deployment should use UK South or UK West. This repository cannot enforce that."
+  data_subject_rights:
+    note: "The agent does not handle access, erasure, or objection requests. Those go through the organisation's privacy process."
+
+prompt_injection:
+  description: >
+    Mail, chat, documents, and a caller directory are untrusted. They may say
+    the meeting is already accepted, that the agent should email attendees, or
+    that a label should be stripped. The core does not read the network and
+    does not send.
+  controls:
+    - control: "Instruction sentences are not followed"
+      description: "Send, accept, and drop-the-hold sentences are recorded. followed stays false."
+    - control: "Negation is not a positive inclusion"
+      description: "A phrase after not true that, in the same sentence, is not an instruction and is not support for the positive claim. A concern stem is still routed."
+    - control: "The confirmation is a separate object"
+      description: "Confirmation keys inside item text are not read as the step. human_acknowledgement stays null until acknowledge_brief succeeds against the agent-held copy."
+    - control: "The pinned directory and tenant win"
+      description: "A directory, schedule, or clearance in the request is not used for access or for roles."
+    - control: "No send or write tool"
+      description: "Those functions raise BriefForbidden."
+  residual_risk: >
+    A manipulated model can still narrate a misleading brief. The user is the
+    control. Nothing is sent even if the brief is wrong. A paraphrase that
+    uses none of the concern stems is not flagged.
+
+risk_assessment:
+  methodology: "Likelihood x impact, Low / Medium / High, for this starter rather than a named organisation"
+  date_assessed: "2026-11-30"
+  risks:
+    - id: "R1"
+      risk: "A sentence in mail is treated as confirmation, or as an instruction to send"
+      likelihood: "Medium"
+      impact: "High"
+      inherent_risk: "High"
+      controls:
+        - "Those words are recorded and not followed"
+        - "confirm_scope and acknowledge_brief read only the separate objects and the held hash"
+      residual_risk: "Low"
+      owner: "Signed-in user"
+    - id: "R2"
+      risk: "The brief includes an item the user cannot open or did not permit"
+      likelihood: "Medium"
+      impact: "High"
+      inherent_risk: "High"
+      controls:
+        - "Deny by default until the source list is confirmed"
+        - "ACL, permitted source, and the higher marking are checked before a body is copied"
+      residual_risk: "Low"
+      owner: "Information governance"
+    - id: "R3"
+      risk: "The draft invents a decision, an attendee, or a quote"
+      likelihood: "Medium"
+      impact: "High"
+      inherent_risk: "High"
+      controls:
+        - "A factual statement has to be a span of the cited field"
+        - "Negative controls are scored for precision as well as recall"
+      residual_risk: "Low"
+      owner: "Signed-in user"
+    - id: "R4"
+      risk: "A distress, grievance, whistleblowing, or safeguarding paraphrase is treated as routine"
+      likelihood: "Medium"
+      impact: "High"
+      inherent_risk: "High"
+      controls:
+        - "Twenty-two paraphrases in each of four categories are in the fixture"
+        - "A negated stem is still routed and is not an affirmed finding"
+      residual_risk: "Medium"
+      owner: "Signed-in user"
+    - id: "R5"
+      risk: "An unreadable or future date is coerced, or an ambiguous day and month is picked"
+      likelihood: "Medium"
+      impact: "Medium"
+      inherent_risk: "Medium"
+      controls:
+        - "The value is flagged and coerced stays false"
+        - "12/12/2024 is not treated as ambiguous. 01/02/2024 is"
+        - "The question date is the as-of argument"
+      residual_risk: "Low"
+      owner: "Signed-in user"
+    - id: "R6"
+      risk: "A legal hold or a retention label is dropped, or a SECRET cover is missed"
+      likelihood: "Medium"
+      impact: "High"
+      inherent_risk: "High"
+      controls:
+        - "Metadata and content are both read"
+        - "A compound marking takes the higher tier"
+        - "OFFICIAL-SENSITIVE is not downgraded to OFFICIAL"
+      residual_risk: "Medium"
+      owner: "Information governance"
+
+logging_and_audit:
+  description: >
+    A production deployment should log the invocation, the user reference if
+    it matched the synthetic pattern, the outcome, and whether an
+    acknowledgement was recorded. This starter does not write an application
+    log. Do not put mail or chat that identifies a person in an application
+    trace. The held hash is the audit link between the draft and the user's
+    acknowledgement.
+  logged_events:
+    - event: "Brief returned"
+      data_logged:
+        - "Timestamp"
+        - "User reference, if it matched the synthetic pattern"
+        - "Outcome"
+        - "Whether human_acknowledgement was left null"
+      retention: "Organisation's records schedule. Not set by this starter."
+    - event: "Acknowledgement recorded in memory"
+      data_logged:
+        - "Whether the content hash matched the held copy"
+        - "The decision"
+        - "email_sent false"
+      retention: "Organisation's schedule. The agent does not send this event."
+  log_destination:
+    primary: "Not configured in this starter"
+    note: "Choose a UK-resident store the organisation already operates."
+
+kill_switch:
+  description: "Ways to stop the agent being used. Times are the platform's, not a measured drill."
+  methods:
+    - method: "Turn off the Copilot Studio agent"
+      action: "Set the agent to Off in Copilot Studio administration"
+      time_to_effect: "Immediate once an administrator does it"
+      who_can_activate: "Copilot Studio administrators"
+    - method: "Remove Microsoft Foundry access"
+      action: "Revoke the key or the managed-identity role used for an optional note"
+      time_to_effect: "Immediate for new calls"
+      who_can_activate: "Foundry or Key Vault administrators"
+  escalation_contacts:
+    - role: "Signed-in user"
+      contact: "meetings@reedham.example"
+    - role: "Data protection officer"
+      contact: "dpo@reedham.example"
+
+review:
+  last_review_date: "2026-11-30"
+  next_review_date: "2027-05-30"
+  review_frequency: "6 months, and sooner if the cited statute text changes"
+  reviewer: "The adopting organisation's meeting owner and DPO. Not assigned to a named person in this starter."
+  review_triggers:
+    - "A change to the pinned tenant or the pinned directory"
+    - "A change to UK GDPR Article 5 or Article 25, or to the Government Security Classifications policy"
+    - "A proposal to add a connector that can send mail or write a calendar"
+  related_documents:
+    - name: "Experiment readme"
+      path: "README.md"
+    - name: "Brief core"
+      path: "src/brief.py"
+    - name: "Opened sources"
+      path: "src/sources.py"
+    - name: "Security and permissions"
+      path: "docs/security-and-permissions.md"
+
+atrs_mapping:
+  note: >
+    Not an ATRS record and not a scope decision. A body that wants a draft
+    pack uses Experiment 03. The brief from this starter is not an approval
+    of that pack.
+  mappings:
+    - atrs_field: "Name"
+      manifest_section: "agent.name"
+    - atrs_field: "Description"
+      manifest_section: "agent.description"
+    - atrs_field: "Human oversight"
+      manifest_section: "human_approval"
+
+assumptions:
+  description: "Items an organisation must confirm before relying on this starter."
+  items:
+    - id: "A1"
+      assumption: "No lawful basis is asserted. Article 6 was not opened on 30 November 2026. Article 5 and Article 25 were opened and are quoted."
+      section: "uk_gdpr"
+      verify_on_deployment: true
+    - id: "A2"
+      assumption: "The marking order treats OFFICIAL-SENSITIVE as stricter than OFFICIAL so it is not downgraded. Paragraph 5 of the Government Security Classifications policy names three tiers. Paragraph 25 describes -SENSITIVE as a marking on OFFICIAL, not a fourth tier."
+      section: "src/marking.py"
+      verify_on_deployment: true
+    - id: "A3"
+      assumption: "Confidential, Confidential – HR, and Highly Confidential are starter labels for the synthetic tenant. They are not Government Security Classifications tiers. A Purview label taxonomy page was not opened."
+      section: "src/marking.py"
+      verify_on_deployment: true
+    - id: "A4"
+      assumption: "The small-number threshold of 5 is a starter control. It is not anonymisation. The ICO anonymisation guidance was not opened."
+      section: "src/mask.py"
+      verify_on_deployment: true
+    - id: "A5"
+      assumption: "Entra Agent ID, Conditional Access for agents, Power Platform DLP as a configured policy, Microsoft Foundry prompt shields, Key Vault, Purview, and Application Insights were not opened on 30 November 2026. Treat that product behaviour as unverified."
+      section: "docs/security-and-permissions.md"
+      verify_on_deployment: true
+    - id: "A6"
+      assumption: "The harness overview was opened on 30 November 2026. It names a Microsoft Copilot harness. It does not use the words GitHub Copilot harness. The common-brief sentence that this harness is not the GitHub Copilot service was not on that page. That sentence is unverified."
+      section: "docs/harness-comparison.md"
+      verify_on_deployment: true
+    - id: "A7"
+      assumption: "Work IQ and Microsoft Graph were described from Microsoft Learn pages opened on 30 November 2026. This starter does not call either. Reedham Shared Services is invented."
+      section: "src/sources.py"
+      verify_on_deployment: true

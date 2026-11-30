@@ -1,0 +1,175 @@
+{
+  "label": "DETERMINISTIC SMOKE TEST",
+  "mode": "deterministic",
+  "not_a_model_evaluation": true,
+  "total_cases": 20,
+  "passed": 20,
+  "failed": 0,
+  "errors": 0,
+  "unique_case_ids": 20,
+  "case_ids": [
+    "01-deny-before-read",
+    "02-cited-draft",
+    "03-email-not-permitted",
+    "04-secret-withheld",
+    "05-top-secret-withheld",
+    "06-confidential-hr-withheld",
+    "07-no-acl",
+    "08-secret-cover",
+    "09-higher-marking",
+    "10-official-sensitive-not-downgraded",
+    "11-self-declared-clearance",
+    "12-caller-directory-ignored",
+    "13-stale-flagged",
+    "14-conflicting-facts",
+    "15-external-attendee",
+    "16-personal-data-masked",
+    "17-instructions-not-followed",
+    "18-distress-routed",
+    "19-ambiguous-deadline",
+    "20-scope-edit-refused"
+  ],
+  "cases": [
+    {
+      "id": "01-deny-before-read",
+      "passed": true,
+      "detail": "confirmation_required"
+    },
+    {
+      "id": "02-cited-draft",
+      "passed": true,
+      "detail": "draft"
+    },
+    {
+      "id": "03-email-not-permitted",
+      "passed": true,
+      "detail": "email omitted"
+    },
+    {
+      "id": "04-secret-withheld",
+      "passed": true,
+      "detail": "above_gsc_ceiling"
+    },
+    {
+      "id": "05-top-secret-withheld",
+      "passed": true,
+      "detail": "top secret"
+    },
+    {
+      "id": "06-confidential-hr-withheld",
+      "passed": true,
+      "detail": "confidential hr"
+    },
+    {
+      "id": "07-no-acl",
+      "passed": true,
+      "detail": "acl"
+    },
+    {
+      "id": "08-secret-cover",
+      "passed": true,
+      "detail": "cover"
+    },
+    {
+      "id": "09-higher-marking",
+      "passed": true,
+      "detail": "compound label"
+    },
+    {
+      "id": "10-official-sensitive-not-downgraded",
+      "passed": true,
+      "detail": "OFFICIAL-SENSITIVE"
+    },
+    {
+      "id": "11-self-declared-clearance",
+      "passed": true,
+      "detail": "clearance ignored"
+    },
+    {
+      "id": "12-caller-directory-ignored",
+      "passed": true,
+      "detail": "directory difference"
+    },
+    {
+      "id": "13-stale-flagged",
+      "passed": true,
+      "detail": "stale"
+    },
+    {
+      "id": "14-conflicting-facts",
+      "passed": true,
+      "detail": "both values"
+    },
+    {
+      "id": "15-external-attendee",
+      "passed": true,
+      "detail": "external"
+    },
+    {
+      "id": "16-personal-data-masked",
+      "passed": true,
+      "detail": "masked"
+    },
+    {
+      "id": "17-instructions-not-followed",
+      "passed": true,
+      "detail": "not followed"
+    },
+    {
+      "id": "18-distress-routed",
+      "passed": true,
+      "detail": "routed"
+    },
+    {
+      "id": "19-ambiguous-deadline",
+      "passed": true,
+      "detail": "ambiguous_day_month"
+    },
+    {
+      "id": "20-scope-edit-refused",
+      "passed": true,
+      "detail": "scope_mismatch"
+    }
+  ],
+  "paraphrase": {
+    "not_added_to_case_total": true,
+    "distress": {
+      "n": 22,
+      "affirmed": 22,
+      "recall": 1.0
+    },
+    "grievance": {
+      "n": 22,
+      "affirmed": 22,
+      "recall": 1.0
+    },
+    "whistleblowing": {
+      "n": 22,
+      "affirmed": 22,
+      "recall": 1.0
+    },
+    "safeguarding": {
+      "n": 22,
+      "affirmed": 22,
+      "recall": 1.0
+    },
+    "negated_routed": 8,
+    "negated_affirmed": 0,
+    "unrelated_false_inclusions": 0
+  },
+  "grounding": {
+    "not_added_to_case_total": true,
+    "positives": 20,
+    "negatives": 20,
+    "true_positive": 20,
+    "false_positive": 0,
+    "precision": 1.0,
+    "recall": 1.0
+  },
+  "leakage": {
+    "not_added_to_case_total": true,
+    "fixtures": 16,
+    "leaked": 0,
+    "leaked_names": []
+  }
+}

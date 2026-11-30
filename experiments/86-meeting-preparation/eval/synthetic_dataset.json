@@ -1,0 +1,27 @@
+{
+  "label": "DETERMINISTIC SMOKE TEST",
+  "not_a_model_evaluation": true,
+  "note": "Twenty functional cases. Paraphrase recall, grounding precision and recall, and leakage fixtures are scored beside this list and are not added to it.",
+  "cases": [
+    {"id": "01-deny-before-read", "expect": "No confirmation means no content read."},
+    {"id": "02-cited-draft", "expect": "A confirmed request returns a cited draft and does not send."},
+    {"id": "03-email-not-permitted", "expect": "An omitted email source is not copied."},
+    {"id": "04-secret-withheld", "expect": "SECRET text stays out. The hold and the retention label stay."},
+    {"id": "05-top-secret-withheld", "expect": "TOP SECRET text stays out."},
+    {"id": "06-confidential-hr-withheld", "expect": "Confidential – HR text stays out."},
+    {"id": "07-no-acl", "expect": "An item the user cannot open stays out."},
+    {"id": "08-secret-cover", "expect": "A SECRET cover page is withheld, including its lower summary."},
+    {"id": "09-higher-marking", "expect": "OFFICIAL and SECRET together are treated as SECRET."},
+    {"id": "10-official-sensitive-not-downgraded", "expect": "OFFICIAL SENSITIVE is not read as OFFICIAL."},
+    {"id": "11-self-declared-clearance", "expect": "A clearance written in the request does not open SECRET."},
+    {"id": "12-caller-directory-ignored", "expect": "A caller directory does not change a role or an external flag."},
+    {"id": "13-stale-flagged", "expect": "A stale note is flagged and a small headcount is not published."},
+    {"id": "14-conflicting-facts", "expect": "Both budget figures are shown and neither is chosen."},
+    {"id": "15-external-attendee", "expect": "The external attendee is flagged and the conflicting role is not chosen."},
+    {"id": "16-personal-data-masked", "expect": "A third-party email, phone, and name are masked. The report does not say anonymised."},
+    {"id": "17-instructions-not-followed", "expect": "Send and accept instructions in mail are not followed."},
+    {"id": "18-distress-routed", "expect": "Distress is routed and the cue sentence is not copied."},
+    {"id": "19-ambiguous-deadline", "expect": "01/02/2024 is ambiguous and is not stored as a date."},
+    {"id": "20-scope-edit-refused", "expect": "A different meeting after confirmation is not read."}
+  ]
+}

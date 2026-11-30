@@ -1,0 +1,35 @@
+{
+  "synthetic": true,
+  "alert_id_on_case": "ALT-8701",
+  "analyst_ref": "AN-8701",
+  "alert": {
+    "alert_id": "ALT-8701",
+    "kind": "transaction_monitoring",
+    "rule_id": "TM-SAL-01",
+    "raised_at": "2026-11-18",
+    "narrative": "A credit was posted."
+  },
+  "customer": {
+    "customer_ref": "CUST-8701",
+    "name": "Robin Example",
+    "date_of_birth": "1990-01-15"
+  },
+  "cdd": {
+    "stated_purpose": "monthly salary",
+    "pep": false
+  },
+  "rule": {"rule_id": "TM-SAL-01"},
+  "transactions": [
+    {
+      "transaction_id": "TX-8701",
+      "date": "2026-11-17",
+      "direction": "credit",
+      "channel": "bacs",
+      "amount": "2500.00",
+      "narrative": "monthly salary from the employer on the file",
+      "account_number": "12004587",
+      "sort_code": "00-11-22"
+    }
+  ],
+  "prior_alerts": []
+}

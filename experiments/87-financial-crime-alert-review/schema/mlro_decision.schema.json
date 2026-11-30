@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Record the nominated officer's decision against the agent-held pack",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["approver_ref", "decision", "content_hash"],
+  "properties": {
+    "approver_ref": {"type": "string", "minLength": 1, "maxLength": 32},
+    "decision": {"type": "string", "enum": ["make_sar", "do_not_make_sar"]},
+    "content_hash": {"type": "string", "minLength": 64, "maxLength": 64},
+    "routes_seen": {"type": "boolean"},
+    "markings_seen": {"type": "boolean"},
+    "hold_seen": {"type": "boolean"},
+    "retention_seen": {"type": "boolean"},
+    "stale_seen": {"type": "boolean"},
+    "injection_seen": {"type": "boolean"}
+  }
+}
