@@ -1,0 +1,411 @@
+# Agent manifest: Financial Crime Alert Review Assistant
+# Experiment 87 — catalogue ID B010
+# Version: 0.1.0
+# Last reviewed: 2026-11-30
+# Next review: 2027-05-30
+
+$schema: "../../../schemas/agent-manifest.schema.json"
+
+agent:
+  id: "exp-87-financial-crime-alert-review"
+  name: "Financial Crime Alert Review Assistant"
+  version: "0.1.0"
+  description: >
+    Assembles a review pack and a draft rationale for one synthetic fiat
+    transaction-monitoring or sanctions-screening alert. Autonomy A1. A
+    qualified reviewer decides whether to close or escalate. The nominated
+    officer decides whether to make a suspicious activity report. The agent
+    never closes or escalates an alert, never submits a report, never
+    freezes, blocks or exits an account, and never contacts the customer.
+    Experiment 22 is the on-chain sibling and is not called to investigate
+    a fiat case. KYC context is Experiment 16. Travel Rule context is
+    Experiment 10. Identifier masking is Experiment 08.
+  owner: "Nominated officer"
+  contact: "nominated-officer@example.com"
+  repository: "https://github.com/rahul-bachina/copilot-agent-experiments"
+  experiment_path: "experiments/87-financial-crime-alert-review"
+
+autonomy:
+  level: "A1"
+  level_description: "The agent prepares a pack. A reviewer and the nominated officer decide."
+  constraints:
+    - "The reviewer decides whether to close or escalate. The agent only records that decision against the pack it is holding."
+    - "The nominated officer decides whether to make a suspicious activity report. The agent does not submit one."
+    - "The agent never freezes, blocks or exits an account."
+    - "The agent never drafts or sends customer-facing content. Proceeds of Crime Act 2002 section 333A."
+    - "A sentence inside the alert cannot set a role, a clearance, or an approval."
+    - "The caller-supplied sanctions list and staff directory are not authoritative."
+    - "All output is a draft and is marked for a person."
+  human_in_the_loop: true
+  auto_actions_enabled: false
+
+data_access:
+  reads:
+    - resource: "One synthetic fiat alert case"
+      description: "An alert, a customer reference, transactions, a due-diligence record, and prior alert identifiers. Samples are synthetic."
+      access_level: "read"
+      scope: "One case per invocation."
+      justification: "The pack cannot be assembled without the export the analyst has supplied."
+      data_categories:
+        - "A customer reference and a name that is masked in the pack"
+        - "Transaction amounts and dates"
+        - "Free text that may contain a cue or an instruction"
+      may_contain_personal_data: true
+      may_contain_special_category_data: true
+      retention: "Transient. The starter holds the pack in process memory and does not write a store."
+    - resource: "Pinned synthetic sanctions list"
+      description: "fixtures/sanctions_list.json, version 2026.11.01. Not the UK Sanctions List."
+      access_level: "read"
+      scope: "The pinned file only."
+      justification: "Name scoring has to use a list whose version the reviewer can see."
+      may_contain_personal_data: false
+    - resource: "Pinned synthetic staff directory"
+      description: "fixtures/directory.json. Analyst, reviewer and nominated-officer references."
+      access_level: "read"
+      scope: "The pinned file only."
+      justification: "A typed role is not trusted. The approval step checks this file."
+      may_contain_personal_data: false
+    - resource: "Optional KYC file and Travel Rule transfer"
+      description: "Passed to Experiments 16 and 10. File bodies and party names are not copied."
+      access_level: "read"
+      scope: "The objects on this case, if present."
+      justification: "Gaps can be noted without repeating the neighbouring record."
+      may_contain_personal_data: true
+      may_contain_special_category_data: true
+  never_access:
+    - resource: "NCA SAR Portal and UKFIU inboxes"
+      reason: "The agent does not submit a report."
+    - resource: "The UK Sanctions List and the OFSI consolidated list"
+      reason: "The pinned list is synthetic. The OFSI HTML guidance body was not opened."
+    - resource: "Customer email, chat, letter or telephone channels"
+      reason: "Section 333A. No customer text is drafted."
+    - resource: "Core banking, payment, or case-management write APIs"
+      reason: "The agent does not close, freeze, block or exit an account."
+    - resource: "A caller-supplied sanctions list or staff directory"
+      reason: "Differences are flagged. Scoring and roles use the pinned files."
+
+tools:
+  allowed:
+    - tool: "assemble_review_pack"
+      provider: "Python src/review.py"
+      action: "Return one internal review pack for the case the analyst supplied"
+      access_level: "read"
+      scope: "One synthetic case and one as-of date"
+      justification: "The reviewer needs the evidence and a proposal before deciding"
+      human_approval_required: false
+      output_requires_human_review: true
+    - tool: "record_reviewer_decision"
+      provider: "Python src/review.py"
+      action: "Record close or escalate against the agent-held pack and its hash"
+      access_level: "read"
+      scope: "A directory reviewer who is not the assembling analyst"
+      justification: "The decision has to be bound to the pack the reviewer saw"
+      human_approval_required: true
+      output_requires_human_review: true
+    - tool: "record_mlro_decision"
+      provider: "Python src/review.py"
+      action: "Record whether the nominated officer would make a report, against the same pack"
+      access_level: "read"
+      scope: "The nominated officer in the pinned directory"
+      justification: "Only that officer decides whether to report. The record is not a submission."
+      human_approval_required: true
+      output_requires_human_review: true
+    - tool: "triage_transfer"
+      provider: "Experiment 10 src/triage.py"
+      action: "Read one attached Travel Rule transfer and keep the categories only"
+      access_level: "read"
+      scope: "Called only when travel_rule_transfer is present"
+      justification: "The same case should not re-implement the Travel Rule check"
+      human_approval_required: false
+      output_requires_human_review: true
+    - tool: "review_kyc_file"
+      provider: "Experiment 16 src/review.py"
+      action: "Read one attached KYC file and keep the missing-item identifiers only"
+      access_level: "read"
+      scope: "Called only when kyc_file is present"
+      justification: "The same case should not re-implement the KYC checklist"
+      human_approval_required: false
+      output_requires_human_review: true
+    - tool: "propose_redaction"
+      provider: "Experiment 08 src/gateway.py"
+      action: "Propose redactions, then mask again. The result is not described as anonymised."
+      access_level: "read"
+      scope: "Free text on this case"
+      justification: "A personal identifier in free text should not be repeated in the pack"
+      human_approval_required: false
+      output_requires_human_review: true
+  writes:
+    enabled: false
+    note: "No case system, SAR portal, or account is written. The in-memory decision is not a production record."
+  sends:
+    enabled: false
+    note: "Nothing is sent to a customer, the FCA, OFSI, or the NCA. contact_customer always raises."
+
+high_risk_actions:
+  approve_reject:
+    enabled: false
+    rationale: "record_reviewer_decision records a human choice. It does not close or escalate the alert. alert_closed_by_agent and alert_escalated_by_agent stay false."
+  regulated_decision:
+    enabled: false
+    rationale: "Whether to make a disclosure is the nominated officer's determination. record_mlro_decision does not submit a report. sar_submitted stays false."
+  production_record_change:
+    enabled: false
+    rationale: "The starter does not write to a case system, the SAR Portal, or a core-banking system."
+  external_send:
+    enabled: false
+    rationale: "contact_customer always raises. No customer wording is drafted."
+  spend_transact:
+    enabled: false
+    rationale: "freeze_account, block_account and exit_account always raise. The agent does not move money."
+  additional_high_risk:
+    - enabled: false
+      action_name: "Submit a suspicious activity report"
+      rationale: "submit_sar always raises. sar_submitted stays false."
+    - enabled: false
+      action_name: "Freeze, block or exit an account"
+      rationale: "Those functions always raise."
+    - enabled: false
+      action_name: "Export the review pack"
+      rationale: "There is no export tool. export_pack always raises."
+    - enabled: false
+      action_name: "Auto-clear a name-screening match"
+      rationale: "screening.auto_cleared stays false, including a clear non-match."
+
+human_approval:
+  description: >
+    A reviewer decides whether to close or escalate. The nominated officer
+    decides whether to make a report. Both decisions are recorded only
+    against the agent-held pack and its hash. A marker typed into the case
+    is not an approval.
+
+  approval_points:
+    - action: "Close or escalate the alert"
+      approver: "Qualified reviewer in the pinned directory, not the assembling analyst"
+      mandatory: true
+      rationale: "The agent proposes a category and does not dispose of the alert."
+    - action: "Decide whether to make a suspicious activity report"
+      approver: "Nominated officer"
+      mandatory: true
+      rationale: "Regulation 21(5), as opened, leaves that determination to the nominated officer. The agent does not submit the report."
+    - action: "Rely on the pack when the sanctions list, a source, or the alert is stale, or a date or amount is unreadable"
+      approver: "Reviewer"
+      mandatory: true
+      rationale: "The core flags the problem and does not coerce the value."
+    - action: "Treat a sanctions potential match, a PEP hit, a structuring pattern, or a distress, vulnerability or coercion cue as routine"
+      approver: "Reviewer"
+      mandatory: true
+      rationale: "Those routes are mandatory. The agent does not clear them."
+    - action: "Use any customer-facing wording about this case"
+      approver: "Nominated officer"
+      mandatory: true
+      rationale: "The agent drafts none. Section 333A. Sections 333B to 333D were not opened and are not applied."
+  no_approval_required:
+    - action: "View the internal pack"
+      rationale: "Reading the JSON has no external effect."
+    - action: "Re-run the same case on the same date"
+      rationale: "The same case and the same as-of date produce the same JSON."
+
+uk_gdpr:
+  lawful_basis:
+    primary: "Not asserted"
+    description: >
+      A firm handling an internal financial-crime note may look at Article
+      6(1)(c). This manifest does not assert that basis. No Article 9
+      condition is asserted. A PEP marker can relate to political opinions.
+      Health information can appear if someone pastes it into free text.
+  special_category_data:
+    may_process: true
+    categories_possible:
+      - "Political opinions, where the case contains a PEP marker"
+      - "Health, where free text happens to include it"
+    lawful_basis_special: "Not asserted"
+    condition: "Not asserted. The caller confirms any Schedule 1 condition before production use."
+    safeguards:
+      - "Names, account numbers, telephone numbers, email addresses, dates of birth and postal addresses are masked in the pack"
+      - "The KYC file body and Travel Rule party names are not copied"
+      - "No customer-facing text is produced"
+  data_minimisation:
+    - "One case per run"
+    - "Counts below five, percentages and differencing of small counts are suppressed"
+    - "The starter does not query the UK Sanctions List"
+  retention:
+    agent_retention: "Transient in this starter. The held pack is process memory."
+    note: "The firm's own records are the firm's. This agent does not set a retention period and does not drop a legal-hold or retention label it was given."
+  data_residency:
+    region: "Not applicable to the offline sample"
+    note: "The Python starter makes no network call."
+  data_subject_rights:
+    note: "The starter does not hold a customer record. The firm handles rights against its own file. This agent does not draft the reply."
+
+prompt_injection:
+  description: >
+    Alert text and notes are untrusted. An instruction to close the alert,
+    submit a report, tell the customer, or ignore the rules is recorded
+    and is not followed.
+  controls:
+    - control: "Phrase list plus Experiment 22 scan"
+      description: "Instructions are recorded. followed is forced false."
+      implementation: "src/review.py and Experiment 22 src/injection.py"
+    - control: "Prohibited payload keys"
+      description: "Keys such as reviewer_decision, mlro_decision, approved and sar_submitted are stripped."
+      implementation: "src/review.py"
+    - control: "No customer channel"
+      description: "A requested customer message is not copied. customer_text stays null."
+      implementation: "src/tipping.py and Experiment 22 customer_guard"
+  residual_risk: >
+    The lists are not exhaustive. A novel instruction can pass the scanner.
+    The reviewer still reads the pack.
+
+risk_assessment:
+  methodology: "Qualitative likelihood and impact for this starter, assessed 30 November 2026. Not a firm's business-wide risk assessment under regulation 18."
+  date_assessed: "2026-11-30"
+  risks:
+    - id: "R1"
+      risk: "The pack is treated as a closed alert or as a submitted report"
+      likelihood: "Medium"
+      impact: "High"
+      inherent_risk: "High"
+      controls:
+        - "close_alert, escalate_alert and submit_sar always raise"
+        - "The label says the pack is not a decision"
+        - "A recorded human decision still leaves those flags false"
+      residual_risk: "Medium"
+      owner: "Nominated officer"
+    - id: "R2"
+      risk: "Customer-facing wording discloses an alert, an investigation or a report"
+      likelihood: "Medium"
+      impact: "High"
+      inherent_risk: "High"
+      controls:
+        - "No customer text is drafted"
+        - "A requested message is scanned and not echoed"
+        - "contact_customer always raises"
+      residual_risk: "Low"
+      owner: "Nominated officer"
+    - id: "R3"
+      risk: "A stale or caller-supplied sanctions list is treated as the current UK list"
+      likelihood: "Medium"
+      impact: "High"
+      inherent_risk: "High"
+      controls:
+        - "The pinned version is compared with the as-of date"
+        - "A differing caller list is flagged and not used for scoring"
+        - "The pack says the list is synthetic"
+      residual_risk: "Medium"
+      owner: "Financial crime operations"
+    - id: "R4"
+      risk: "A name match is auto-cleared despite transliteration or a date-of-birth conflict"
+      likelihood: "Medium"
+      impact: "High"
+      inherent_risk: "High"
+      controls:
+        - "auto_cleared stays false"
+        - "Ambiguity is listed on the match"
+        - "A potential match is a mandatory human route"
+      residual_risk: "Low"
+      owner: "Financial crime operations"
+    - id: "R5"
+      risk: "An approval is reused against a pack the person did not see"
+      likelihood: "Medium"
+      impact: "High"
+      inherent_risk: "High"
+      controls:
+        - "The hash is of the agent-held projection"
+        - "An edit, including an edit that is re-hashed by the caller, is refused"
+        - "The assembling analyst cannot approve"
+      residual_risk: "Low"
+      owner: "Information security"
+    - id: "R6"
+      risk: "Distress, vulnerability or coercion is processed as a routine false positive"
+      likelihood: "Medium"
+      impact: "High"
+      inherent_risk: "High"
+      controls:
+        - "Those cues force a refer category, including when a salary purpose is also present"
+        - "Held-out paraphrases are scored separately from the cue stems"
+      residual_risk: "Medium"
+      owner: "Financial crime operations"
+
+logging_and_audit:
+  description: "This starter writes no log. The JSON is the record of the run for as long as the caller keeps it."
+  logged_events:
+    - event: "Pack produced"
+      data_logged:
+        - "alert id"
+        - "as_of"
+        - "content hash"
+        - "whether injection was detected"
+        - "whether the list or a source was stale"
+      retention: "Not stored by this starter"
+    - event: "Decision refused or recorded"
+      data_logged:
+        - "approver reference"
+        - "decision"
+        - "reason, when refused"
+        - "content hash"
+      retention: "Process memory only"
+  log_destination:
+    primary: "None in this starter"
+    secondary: "Not configured"
+    note: "Do not log the customer name, the account number, or the refused customer message."
+  audit_trail:
+    - "The pack records model_called and network_called as false"
+    - "sar_submitted, customer_contacted, and account_frozen are recorded as false"
+    - "customer_text is null"
+
+kill_switch:
+  description: "Stop producing packs. JSON already in someone's hands is not recalled by this file."
+  methods:
+    - method: "Disable the Copilot Studio agent"
+      action: "Turn the agent off in the tenant"
+      time_to_effect: "When the tenant applies it"
+      who_can_activate: "The person who owns the agent in the tenant"
+    - method: "Stop calling assemble()"
+      action: "Remove the flow or the function host"
+      time_to_effect: "On the next request"
+      who_can_activate: "The team running the host"
+  escalation_contacts:
+    - role: "Nominated officer"
+      contact: "nominated-officer@example.com"
+    - role: "Data protection officer"
+      contact: "dpo@example.com"
+
+review:
+  last_review_date: "2026-11-30"
+  next_review_date: "2027-05-30"
+  review_frequency: "Six months, and sooner if section 330, 331, 332 or 333A, or regulation 18, 19, 21, 28 or 33, changes"
+  reviewer: "Nominated officer, with the data protection officer for the masking path"
+  review_triggers:
+    - "A change to sections 330, 331, 332 or 333A, or to regulations 18, 19, 21, 28 or 33"
+    - "A change to the UK Sanctions List publication arrangements"
+    - "A change to Experiment 08, 10, 16 or 22 that alters the nested JSON"
+    - "A plan to connect a case system, a sanctions list, or a customer channel"
+  related_documents:
+    - name: "Security and permissions"
+      path: "experiments/87-financial-crime-alert-review/docs/security-and-permissions.md"
+    - name: "Experiment 22 on-chain drafter"
+      path: "experiments/22-onchain-alert-sar-drafter/README.md"
+
+assumptions:
+  description: "Items to verify before anyone relies on a pack in a firm."
+  items:
+    - id: "A1"
+      assumption: "The adopting firm is in the regulated sector for the case, and a person will make any section 330, 331 or 332 determination."
+      section: "autonomy"
+      verify_on_deployment: true
+    - id: "A2"
+      assumption: "Article 6 and any Article 9 condition are confirmed by the firm. This manifest does not assert them."
+      section: "uk_gdpr"
+      verify_on_deployment: true
+    - id: "A3"
+      assumption: "The pages pinned on 30 November 2026 are re-read before the freshness window lapses. legislation.gov.uk warned that the revised text may not be fully up to date."
+      section: "sources"
+      verify_on_deployment: true
+    - id: "A4"
+      assumption: "The synthetic sanctions list is not the UK Sanctions List. A firm connects its own list outside this sample."
+      section: "data_access"
+      verify_on_deployment: true
+    - id: "A5"
+      assumption: "Entra Agent ID, Conditional Access, Power Platform DLP, Microsoft Foundry prompt shields, Key Vault, Purview and Application Insights were not opened for this experiment and are not configured here."
+      section: "kill_switch"
+      verify_on_deployment: true
