@@ -271,6 +271,9 @@ DIAGRAMS = {
     "experiments/85-visit-notes-case-record/docs/architecture_diagram.png": (
         "experiments/img/85-visit-notes-case-record-architecture.png"
     ),
+    "experiments/86-meeting-preparation/docs/architecture_diagram.png": (
+        "experiments/img/86-meeting-preparation-architecture.png"
+    ),
     "experiments/87-financial-crime-alert-review/docs/architecture_diagram.png": (
         "experiments/img/87-financial-crime-alert-review-architecture.png"
     ),
