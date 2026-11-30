@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Explain a synthetic KPI movement",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["synthetic", "metric_id", "user_ref", "base_period", "comparison_period", "question_date"],
+  "properties": {
+    "synthetic": {"type": "boolean", "const": true},
+    "question": {"type": "string"},
+    "metric_id": {"type": "string"},
+    "user_ref": {"type": "string"},
+    "base_period": {"type": "string"},
+    "comparison_period": {"type": "string"},
+    "breakdown_dimensions": {
+      "type": "array",
+      "items": {"type": "string"}
+    },
+    "question_date": {"type": "string"}
+  }
+}

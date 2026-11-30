@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Confirm a held metric definition",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["item", "decision", "approver_ref", "explanation_id", "content_hash", "definition_version", "definition_hash"],
+  "properties": {
+    "item": {"type": "string", "const": "definition-confirmation"},
+    "decision": {"type": "string", "enum": ["approve", "return_for_edit"]},
+    "approver_ref": {"type": "string"},
+    "explanation_id": {"type": "string"},
+    "content_hash": {"type": "string"},
+    "definition_version": {"type": "string"},
+    "definition_hash": {"type": "string"},
+    "definition_seen": {"type": "boolean"},
+    "data_quality_seen": {"type": "boolean"},
+    "suppression_seen": {"type": "boolean"},
+    "refresh_seen": {"type": "boolean"},
+    "definition_quality_seen": {"type": "boolean"},
+    "markings_seen": {"type": "boolean"},
+    "hold_seen": {"type": "boolean"},
+    "retention_seen": {"type": "boolean"},
+    "route_seen": {"type": "boolean"},
+    "injection_seen": {"type": "boolean"},
+    "caller_seen": {"type": "boolean"}
+  }
+}
