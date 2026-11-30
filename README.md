@@ -35,7 +35,7 @@ The goal is to share practical, reproducible experiments that demonstrate how AI
 
 ## Experiments
 
-Eighty-five starters are in `experiments/`. The folders are 01 to 85.
+Eighty-six starters are in `experiments/`. The folders are 01 to 85 and 87.
 
 | # | Name | Description | Status |
 |---|------|-------------|--------|
@@ -124,6 +124,7 @@ Eighty-five starters are in `experiments/`. The folders are 01 to 85.
 | 83 | [Subject Access Request Scoping and Redaction Assistant](experiments/83-subject-access-request-assistant/) | Scope a synthetic subject access request, illustrate the statutory period, and propose redactions and exemption candidates. Autonomy A1. The named information governance officer approves every redaction, every exemption, and the disclosure bundle. The agent does not send a response, delete or edit a record, or decide an exemption. | ✅ Starter |
 | 84 | [Energy and Water Customer Agent](experiments/84-energy-water-customer-agent/) | Answer account and billing questions from a pinned synthetic knowledge base and propose a meter reading, a payment-plan request, or a Priority Services Register referral. Autonomy A1. The customer confirms each proposal. The agent does not change a tariff, agree a plan, write off debt, install a prepayment meter, or decide. | ✅ Starter |
 | 85 | [Visit and Meeting Notes to Structured Case Record](experiments/85-visit-notes-case-record/) | Draft a structured case note from a synthetic adult social care or housing-support visit. Autonomy A1. The named practitioner approves the exact note. The agent does not write the case record, share the note, or assess eligibility, risk, or need. | ✅ Starter |
+| 87 | [Financial Crime Alert Review Assistant](experiments/87-financial-crime-alert-review/) | Assemble a review pack and a draft rationale for a synthetic fiat transaction-monitoring or sanctions-screening alert. Autonomy A1. A reviewer decides whether to close or escalate. The nominated officer decides whether to make a suspicious activity report. The agent does not close, escalate, submit a report, freeze an account, or contact the customer. | ✅ Starter |
 
 ## Getting Started
 
