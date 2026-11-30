@@ -1,0 +1,127 @@
+{
+  "users": [
+    {
+      "ref": "USR-8801",
+      "name": "Alex Example",
+      "role": "executive",
+      "clearance": "OFFICIAL-SENSITIVE",
+      "services": [
+        "*"
+      ],
+      "wards": [
+        "*"
+      ],
+      "teams": [
+        "*"
+      ]
+    },
+    {
+      "ref": "USR-8802",
+      "name": "Sam Example",
+      "role": "service_lead",
+      "clearance": "OFFICIAL",
+      "services": [
+        "housing"
+      ],
+      "wards": [
+        "*"
+      ],
+      "teams": [
+        "*"
+      ]
+    },
+    {
+      "ref": "USR-8803",
+      "name": "Jo Example",
+      "role": "ward_member",
+      "clearance": "OFFICIAL",
+      "services": [
+        "*"
+      ],
+      "wards": [
+        "W4"
+      ],
+      "teams": [
+        "*"
+      ]
+    },
+    {
+      "ref": "USR-8805",
+      "name": "Ned Example",
+      "role": "executive",
+      "clearance": "SECRET",
+      "services": [
+        "*"
+      ],
+      "wards": [
+        "*"
+      ],
+      "teams": [
+        "*"
+      ]
+    }
+  ],
+  "owners": [
+    {
+      "ref": "OWN-8801",
+      "name": "Priya Example",
+      "role": "metric_owner",
+      "clearance": "OFFICIAL",
+      "metrics": [
+        "complaints_received"
+      ],
+      "deputy_for": []
+    },
+    {
+      "ref": "OWN-8891",
+      "name": "Dee Example",
+      "role": "metric_owner_deputy",
+      "clearance": "OFFICIAL",
+      "metrics": [
+        "complaints_received"
+      ],
+      "deputy_for": [
+        "OWN-8801"
+      ]
+    },
+    {
+      "ref": "OWN-8802",
+      "name": "Chris Example",
+      "role": "metric_owner",
+      "clearance": "OFFICIAL-SENSITIVE",
+      "metrics": [
+        "housing_repairs_completed",
+        "staff_sickness_days",
+        "ward_case_visits",
+        "sensitive_case_count",
+        "future_dated_cases"
+      ],
+      "deputy_for": []
+    },
+    {
+      "ref": "OWN-8803",
+      "name": "Morgan Example",
+      "role": "metric_owner",
+      "clearance": "OFFICIAL",
+      "metrics": [
+        "council_tax_collected_gbp"
+      ],
+      "deputy_for": []
+    },
+    {
+      "ref": "OWN-8804",
+      "name": "Riley Example",
+      "role": "metric_owner",
+      "clearance": "OFFICIAL",
+      "metrics": [
+        "missed_bin_collections",
+        "fly_tip_reports",
+        "foi_on_time_percent",
+        "website_visits",
+        "library_visits",
+        "planning_decisions"
+      ],
+      "deputy_for": []
+    }
+  ]
+}

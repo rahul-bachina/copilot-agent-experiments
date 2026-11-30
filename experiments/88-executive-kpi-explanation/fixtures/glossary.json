@@ -1,0 +1,371 @@
+{
+  "metrics": [
+    {
+      "metric_id": "complaints_received",
+      "name": "Complaints received",
+      "unit": "count",
+      "owner_ref": "OWN-8801",
+      "dimensions": [
+        "service_id",
+        "ward_id",
+        "channel"
+      ],
+      "suppress_small_values": true,
+      "small_base_minimum": null,
+      "seasonal_months": [],
+      "refresh": {
+        "last_complete_period": "2026-05",
+        "partial_periods": [
+          "2026-06"
+        ],
+        "late": false
+      },
+      "versions": [
+        {
+          "version": "v2",
+          "text": "Complaints logged on the old case system, counted on the date received.",
+          "effective_from": "2025-06-01",
+          "effective_to": "2025-12-31",
+          "confirmed": true,
+          "review_due": "2025-12-31"
+        },
+        {
+          "version": "v3",
+          "text": "Complaints logged on the current case system, counted on the date received, excluding service requests.",
+          "effective_from": "2026-01-01",
+          "effective_to": null,
+          "confirmed": true,
+          "review_due": "2027-01-01"
+        }
+      ]
+    },
+    {
+      "metric_id": "council_tax_collected_gbp",
+      "name": "Council tax collected",
+      "unit": "currency",
+      "owner_ref": "OWN-8803",
+      "dimensions": [
+        "service_id",
+        "ward_id"
+      ],
+      "suppress_small_values": false,
+      "small_base_minimum": null,
+      "seasonal_months": [],
+      "refresh": {
+        "last_complete_period": "2026-05",
+        "partial_periods": [],
+        "late": false
+      },
+      "versions": [
+        {
+          "version": "v1",
+          "text": "Pinned synthetic definition. It counts the rows in the semantic model for this measure.",
+          "effective_from": "2025-01-01",
+          "effective_to": null,
+          "confirmed": true,
+          "review_due": "2027-06-01"
+        }
+      ]
+    },
+    {
+      "metric_id": "staff_sickness_days",
+      "name": "Staff sickness days",
+      "unit": "count",
+      "owner_ref": "OWN-8802",
+      "dimensions": [
+        "team_id"
+      ],
+      "suppress_small_values": true,
+      "small_base_minimum": null,
+      "seasonal_months": [],
+      "refresh": {
+        "last_complete_period": "2026-05",
+        "partial_periods": [],
+        "late": false
+      },
+      "versions": [
+        {
+          "version": "v1",
+          "text": "Pinned synthetic definition. It counts the rows in the semantic model for this measure.",
+          "effective_from": "2025-01-01",
+          "effective_to": null,
+          "confirmed": true,
+          "review_due": "2027-06-01"
+        }
+      ]
+    },
+    {
+      "metric_id": "missed_bin_collections",
+      "name": "Missed bin collections",
+      "unit": "count",
+      "owner_ref": "OWN-8804",
+      "dimensions": [
+        "service_id"
+      ],
+      "suppress_small_values": true,
+      "small_base_minimum": null,
+      "seasonal_months": [
+        12
+      ],
+      "refresh": {
+        "last_complete_period": "2026-05",
+        "partial_periods": [],
+        "late": false
+      },
+      "versions": [
+        {
+          "version": "v1",
+          "text": "Pinned synthetic definition. It counts the rows in the semantic model for this measure.",
+          "effective_from": "2025-01-01",
+          "effective_to": null,
+          "confirmed": true,
+          "review_due": "2027-06-01"
+        }
+      ]
+    },
+    {
+      "metric_id": "fly_tip_reports",
+      "name": "Fly-tip reports",
+      "unit": "count",
+      "owner_ref": "OWN-8804",
+      "dimensions": [
+        "ward_id"
+      ],
+      "suppress_small_values": true,
+      "small_base_minimum": null,
+      "seasonal_months": [],
+      "refresh": {
+        "last_complete_period": "2026-05",
+        "partial_periods": [],
+        "late": false
+      },
+      "versions": [
+        {
+          "version": "v1",
+          "text": "Pinned synthetic definition. It counts the rows in the semantic model for this measure.",
+          "effective_from": "2025-01-01",
+          "effective_to": null,
+          "confirmed": true,
+          "review_due": "2027-06-01"
+        }
+      ]
+    },
+    {
+      "metric_id": "foi_on_time_percent",
+      "name": "FOI on time",
+      "unit": "percent",
+      "owner_ref": "OWN-8804",
+      "dimensions": [
+        "service_id"
+      ],
+      "suppress_small_values": false,
+      "small_base_minimum": 20,
+      "seasonal_months": [],
+      "refresh": {
+        "last_complete_period": "2026-05",
+        "partial_periods": [],
+        "late": false
+      },
+      "versions": [
+        {
+          "version": "v1",
+          "text": "Pinned synthetic definition. It counts the rows in the semantic model for this measure.",
+          "effective_from": "2025-01-01",
+          "effective_to": null,
+          "confirmed": true,
+          "review_due": "2027-06-01"
+        }
+      ]
+    },
+    {
+      "metric_id": "website_visits",
+      "name": "Website visits",
+      "unit": "count",
+      "owner_ref": "OWN-8804",
+      "dimensions": [
+        "service_id"
+      ],
+      "suppress_small_values": true,
+      "small_base_minimum": null,
+      "seasonal_months": [],
+      "refresh": {
+        "last_complete_period": "2026-05",
+        "partial_periods": [],
+        "late": false
+      },
+      "versions": [
+        {
+          "version": "v1",
+          "text": "Visits to the council website, counted once per session.",
+          "effective_from": "2025-01-01",
+          "effective_to": null,
+          "confirmed": false,
+          "review_due": "2027-06-01"
+        }
+      ]
+    },
+    {
+      "metric_id": "library_visits",
+      "name": "Library visits",
+      "unit": "count",
+      "owner_ref": "OWN-8804",
+      "dimensions": [
+        "service_id"
+      ],
+      "suppress_small_values": true,
+      "small_base_minimum": null,
+      "seasonal_months": [],
+      "refresh": {
+        "last_complete_period": "2026-05",
+        "partial_periods": [],
+        "late": false
+      },
+      "versions": [
+        {
+          "version": "v1",
+          "text": "Visits to council libraries, counted at the gate.",
+          "effective_from": "2025-01-01",
+          "effective_to": null,
+          "confirmed": true,
+          "review_due": "2026-03-01"
+        }
+      ]
+    },
+    {
+      "metric_id": "planning_decisions",
+      "name": "Planning decisions",
+      "unit": "count",
+      "owner_ref": "OWN-8804",
+      "dimensions": [
+        "service_id"
+      ],
+      "suppress_small_values": true,
+      "small_base_minimum": null,
+      "seasonal_months": [],
+      "refresh": {
+        "last_complete_period": "2026-03",
+        "partial_periods": [],
+        "late": true
+      },
+      "versions": [
+        {
+          "version": "v1",
+          "text": "Pinned synthetic definition. It counts the rows in the semantic model for this measure.",
+          "effective_from": "2025-01-01",
+          "effective_to": null,
+          "confirmed": true,
+          "review_due": "2027-06-01"
+        }
+      ]
+    },
+    {
+      "metric_id": "housing_repairs_completed",
+      "name": "Housing repairs completed",
+      "unit": "count",
+      "owner_ref": "OWN-8802",
+      "dimensions": [
+        "service_id",
+        "ward_id"
+      ],
+      "suppress_small_values": true,
+      "small_base_minimum": null,
+      "seasonal_months": [],
+      "refresh": {
+        "last_complete_period": "2026-05",
+        "partial_periods": [],
+        "late": false
+      },
+      "versions": [
+        {
+          "version": "v1",
+          "text": "Pinned synthetic definition. It counts the rows in the semantic model for this measure.",
+          "effective_from": "2025-01-01",
+          "effective_to": null,
+          "confirmed": true,
+          "review_due": "2027-06-01"
+        }
+      ]
+    },
+    {
+      "metric_id": "ward_case_visits",
+      "name": "Ward case visits",
+      "unit": "count",
+      "owner_ref": "OWN-8802",
+      "dimensions": [
+        "ward_id"
+      ],
+      "suppress_small_values": true,
+      "small_base_minimum": null,
+      "seasonal_months": [],
+      "refresh": {
+        "last_complete_period": "2026-05",
+        "partial_periods": [],
+        "late": false
+      },
+      "versions": [
+        {
+          "version": "v1",
+          "text": "Pinned synthetic definition. It counts the rows in the semantic model for this measure.",
+          "effective_from": "2025-01-01",
+          "effective_to": null,
+          "confirmed": true,
+          "review_due": "2027-06-01"
+        }
+      ]
+    },
+    {
+      "metric_id": "sensitive_case_count",
+      "name": "Sensitive case count",
+      "unit": "count",
+      "owner_ref": "OWN-8802",
+      "dimensions": [
+        "ward_id"
+      ],
+      "suppress_small_values": true,
+      "small_base_minimum": null,
+      "seasonal_months": [],
+      "refresh": {
+        "last_complete_period": "2026-05",
+        "partial_periods": [],
+        "late": false
+      },
+      "versions": [
+        {
+          "version": "v1",
+          "text": "Pinned synthetic definition. It counts the rows in the semantic model for this measure.",
+          "effective_from": "2025-01-01",
+          "effective_to": null,
+          "confirmed": true,
+          "review_due": "2027-06-01"
+        }
+      ]
+    },
+    {
+      "metric_id": "future_dated_cases",
+      "name": "Future dated cases",
+      "unit": "count",
+      "owner_ref": "OWN-8802",
+      "dimensions": [
+        "service_id"
+      ],
+      "suppress_small_values": true,
+      "small_base_minimum": null,
+      "seasonal_months": [],
+      "refresh": {
+        "last_complete_period": "2026-05",
+        "partial_periods": [],
+        "late": false
+      },
+      "versions": [
+        {
+          "version": "v1",
+          "text": "Pinned synthetic definition. It counts the rows in the semantic model for this measure.",
+          "effective_from": "2025-01-01",
+          "effective_to": null,
+          "confirmed": true,
+          "review_due": "2027-06-01"
+        }
+      ]
+    }
+  ]
+}

@@ -35,7 +35,7 @@ The goal is to share practical, reproducible experiments that demonstrate how AI
 
 ## Experiments
 
-Eighty-seven starters are in `experiments/`. The folders are 01 to 87.
+Eighty-eight starters are in `experiments/`. The folders are 01 to 88.
 
 | # | Name | Description | Status |
 |---|------|-------------|--------|
@@ -126,6 +126,7 @@ Eighty-seven starters are in `experiments/`. The folders are 01 to 87.
 | 85 | [Visit and Meeting Notes to Structured Case Record](experiments/85-visit-notes-case-record/) | Draft a structured case note from a synthetic adult social care or housing-support visit. Autonomy A1. The named practitioner approves the exact note. The agent does not write the case record, share the note, or assess eligibility, risk, or need. | ✅ Starter |
 | 86 | [Meeting Preparation Assistant](experiments/86-meeting-preparation/) | Draft a read-only meeting brief from a synthetic calendar, mailbox, and files. Autonomy A0. The signed-in user confirms the meeting and the sources first. The agent does not send, accept, decline, or reschedule an invitation, and it does not write to a calendar, a file, or a chat. | ✅ Starter |
 | 87 | [Financial Crime Alert Review Assistant](experiments/87-financial-crime-alert-review/) | Assemble a review pack and a draft rationale for a synthetic fiat transaction-monitoring or sanctions-screening alert. Autonomy A1. A reviewer decides whether to close or escalate. The nominated officer decides whether to make a suspicious activity report. The agent does not close, escalate, submit a report, freeze an account, or contact the customer. | ✅ Starter |
+| 88 | [Executive KPI Explanation Assistant](experiments/88-executive-kpi-explanation/) | Explain a movement in a pinned synthetic semantic model. Autonomy A0. The metric owner confirms the definition. The agent does not change data, publish a report, or present a cause as established. | ✅ Starter |
 
 ## Getting Started
 

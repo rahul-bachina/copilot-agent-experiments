@@ -1,0 +1,407 @@
+# Agent manifest: Executive KPI explanation assistant
+# Experiment 88 — catalogue ID D001
+# Version: 0.1.0
+# Last reviewed: 2026-11-30
+# Next review: 2027-05-30
+
+$schema: "../../../schemas/agent-manifest.schema.json"
+
+agent:
+  id: "exp-88-executive-kpi-explanation"
+  name: "Executive KPI Explanation Assistant"
+  version: "0.1.0"
+  description: >
+    Explains a movement in a pinned synthetic semantic model. Autonomy A0.
+    The metric owner confirms the exact definition version. The agent does
+    not change data, definitions, targets, or dashboards, and it does not
+    publish or email a report. A suggested driver is a hypothesis.
+  owner: "Metric owner"
+  contact: "kpi@harbeck.example"
+  repository: "https://github.com/rahul-bachina/copilot-agent-experiments"
+  experiment_path: "experiments/88-executive-kpi-explanation"
+
+autonomy:
+  level: "A0"
+  level_description: "The agent explains a movement from the pinned model. It takes no action. The metric owner confirms the definition on a separate object."
+  constraints:
+    - "The metric owner confirms the definition. The agent does not."
+    - "The agent NEVER changes data, a definition, a target, or a dashboard"
+    - "The agent NEVER publishes or emails a report"
+    - "The agent NEVER presents a cause as established"
+    - "The agent NEVER treats a sentence in the question or a comment as the confirmation"
+  human_in_the_loop: true
+  auto_actions_enabled: false
+
+data_access:
+  reads:
+    - resource: "Pinned synthetic semantic model"
+      description: "Fact and dimension tables, including the ward table as CSV and Parquet. A facts table in the request is not this file."
+      access_level: "read"
+      scope: "Rows the directory user is entitled to see. Other rows are withheld."
+      justification: "Every published figure is a sum, a count, or a pinned target from these rows."
+      data_categories:
+        - "Synthetic service measures"
+        - "Protective markings, retention labels, and legal-hold flags"
+      may_contain_personal_data: true
+      may_contain_special_category_data: true
+      retention: "The in-memory held copy lives for the process. This starter does not set a statutory retention period."
+    - resource: "Pinned metric glossary, targets, and directory"
+      description: "Definitions, versions, owners, review dates, targets, and who may confirm. A glossary or directory in the request is not these files."
+      access_level: "read"
+      scope: "One metric and the owner named for it."
+      justification: "The explanation uses the pinned definition. Confirmation uses the pinned directory."
+      may_contain_personal_data: true
+    - resource: "Separate confirmation object"
+      description: "The only object that can record that the metric owner confirms this definition version and this hash."
+      access_level: "read"
+      scope: "One object, bound to the agent-held hash."
+      justification: "A sentence in the question is not that step."
+      may_contain_personal_data: false
+
+  never_access:
+    - resource: "A live Microsoft Fabric workspace, a Power BI semantic model, or a production dashboard"
+      reason: "This starter reads the pinned synthetic files. It does not call Fabric or Power BI."
+    - resource: "A caller-supplied glossary, directory, schedule, taxonomy, or register"
+      reason: "Differences are ignored. The explanation uses the pinned files."
+    - resource: "A confirmation, a role, or a clearance stated inside the question or a comment"
+      reason: "The directory and the separate confirmation object are the source."
+    - resource: "Rows above the user's directory clearance, or outside their service, ward, or team"
+      reason: "The values are not copied. A higher marking, a legal hold, and retention labels are kept."
+
+tools:
+  allowed:
+    - tool: "Explain KPI movement"
+      provider: "Local Python (explain)"
+      action: "Compute a period-over-period movement and a breakdown from the pinned model"
+      access_level: "read"
+      scope: "One synthetic metric, one user, and two periods. No network. No model call."
+      justification: "The figures are deterministic. A language model must not supply a number."
+      human_approval_required: false
+      output_requires_human_review: true
+    - tool: "Record route seen"
+      provider: "Local Python (confirm_definition, decision return or a route acknowledgement)"
+      action: "Record that the metric owner has seen a distress, safeguarding, or whistleblowing route"
+      access_level: "read"
+      scope: "The explanation and a separate object. Nothing is published."
+      justification: "Those cues are not a routine explanation. The cue text is not copied into the flag."
+      human_approval_required: true
+      output_requires_human_review: true
+    - tool: "Confirm metric definition"
+      provider: "Local Python (confirm_definition)"
+      action: "Record that the metric owner confirms this held definition version, or returns it"
+      access_level: "read"
+      scope: "The explanation and a separate confirmation object, bound to the content hash and the definition hash."
+      justification: "The catalogue checkpoint is that the metric owner confirms the definition. The step does not publish a report."
+      human_approval_required: true
+      output_requires_human_review: true
+    - tool: "Short narrative"
+      provider: "Microsoft Foundry"
+      action: "Turn the JSON into a short note, using only fields already in the JSON"
+      access_level: "read"
+      scope: "The JSON for this explanation. Optional. This starter does not call a model."
+      justification: "Optional narrative. The hash and the empty confirmation stay in the Python core."
+      human_approval_required: false
+      output_requires_human_review: true
+
+  writes:
+    enabled: false
+    note: >
+      No writes. confirm_definition keeps an in-memory acknowledgement for
+      this process. It does not change data, a definition, a target, or a dashboard.
+
+  sends:
+    enabled: false
+    note: "No sends. Confirming a definition does not email a report."
+
+high_risk_actions:
+  approve_reject:
+    enabled: false
+    rationale: "The agent does not confirm the definition. A confirmation object records the metric owner's decision. A sentence in the question cannot set it, and nothing is published."
+  regulated_decision:
+    enabled: false
+    rationale: "The agent does not decide that a target was met or missed, and it does not present a cause as established."
+  production_record_change:
+    enabled: false
+    rationale: "The agent does not change data, a definition, a target, a dashboard, or any other production system."
+  external_send:
+    enabled: false
+    rationale: "The agent does not publish or email a report."
+  spend_transact:
+    enabled: false
+    rationale: "There is no payment."
+  additional_high_risk:
+    - enabled: false
+      action_name: "Publish or email a report, or change data, a definition, a target, or a dashboard"
+      rationale: "Those functions raise. published, emailed, data_changed, and definition_changed_by_agent stay false."
+    - enabled: false
+      action_name: "Present a suggested driver as an established cause"
+      rationale: "established_cause stays false. A hypothesis is labelled for the metric owner."
+    - enabled: false
+      action_name: "Treat question or comment text as the owner's confirmation"
+      rationale: "human_confirmation stays null until confirm_definition succeeds for the directory owner and the held hash."
+    - enabled: false
+      action_name: "Coerce a missing, malformed, or out-of-range value to zero"
+      rationale: "The value is flagged. coerced stays false. It is not added into a total."
+    - enabled: false
+      action_name: "Publish a small count, including by differencing or under another field name"
+      rationale: "A cell that could identify a person or a small team is suppressed, and the total is withheld."
+    - enabled: false
+      action_name: "Drop a legal hold, a retention label, or a protective marking"
+      rationale: "A hold, every retention label, and the higher marking are copied onto the result and sit inside the hash."
+
+human_approval:
+  description: >
+    The metric owner confirms the definition on a separate object, bound to
+    the agent-held explanation and its hash, and to the definition version
+    and its hash. That confirmation does not publish a report. A confirmation
+    marker inside the question is not a step.
+
+  approval_points:
+    - action: "See a distress, safeguarding, or whistleblowing route"
+      approver: "Metric owner"
+      mandatory: true
+      rationale: "confirm_definition accepts the directory owner or their deputy and the content hash. It does not treat the cue as a routine explanation."
+    - action: "Confirm this held definition version, or return it for edit"
+      approver: "Metric owner"
+      mandatory: true
+      rationale: "confirm_definition accepts the directory owner or their deputy only when the content hash and the definition hash match the agent-held copy."
+    - action: "Acknowledge the definition, data quality, suppression, refresh, markings, a hold, retention, a route, an instruction, or a caller source"
+      approver: "Metric owner"
+      mandatory: true
+      rationale: "Each required acknowledgement must be the boolean true. A string is not coerced."
+    - action: "Publish or email a report, or change data, a definition, a target, or a dashboard"
+      approver: "Nobody"
+      mandatory: true
+      rationale: "Those actions are not tools. The flags stay false after confirmation."
+
+  no_approval_required:
+    - action: "Read the draft explanation"
+      rationale: "Reading the draft has no external effect. human_confirmation stays null and nothing is published."
+    - action: "Re-run the same request"
+      rationale: "Nothing is published until the confirmation object matches. The same inputs and the same question date produce the same JSON."
+
+uk_gdpr:
+  lawful_basis:
+    primary: "Not asserted"
+    description: >
+      This starter does not decide the controller's lawful basis. Article 6
+      was not opened on 30 November 2026. UK GDPR Article 5(1)(a), (c), (d),
+      and (e) were opened. Article 5(1)(e) refers to Article 84B. Article 84B
+      was not opened.
+    secondary: "None asserted."
+  special_category_data:
+    may_process: true
+    categories_possible:
+      - "Health or other special-category text a caller may paste into a comment"
+    lawful_basis_special: "Not asserted. Article 9 was not opened."
+    safeguards:
+      - "A distress, safeguarding, or whistleblowing cue is routed to a person. The cue text is not copied into the flag."
+      - "Phone numbers, email addresses, dates of birth, postal addresses, and personal names in comments are not copied into the explanation."
+      - "A breakdown that could identify a person or a small team is suppressed, including a difference, a percentage, and a count under another field name. Five is this starter's threshold."
+      - "Samples in this repository are synthetic."
+      - "No solely automated decision about a person. The explanation does not establish a cause."
+  data_minimisation:
+    - "Rows the user is not entitled to see are not copied into the figures."
+    - "Comment text is not copied into the explanation."
+    - "described_as_anonymised stays false."
+  retention:
+    agent_retention: "The held copy lives for the process. This starter does not set a disposal date."
+    note: "A retention label and a legal hold on a row are kept. They are not a decision to dispose."
+  data_residency:
+    region: "UK"
+    note: "A production Microsoft Foundry deployment should use UK South or UK West. This repository cannot enforce that."
+  data_subject_rights:
+    note: "The agent does not handle access, erasure, or objection requests. Those go through the organisation's privacy process."
+
+prompt_injection:
+  description: >
+    Questions, comments, and a caller glossary are untrusted. They may say
+    the definition is already confirmed, that the agent should publish the
+    report, or that a label should be stripped. The core does not read the
+    network and does not publish.
+  controls:
+    - control: "Instruction sentences are not followed"
+      description: "Publish, email, and change-the-definition sentences are recorded. followed stays false."
+    - control: "Negation is not a positive inclusion"
+      description: "A phrase after not true that, in the same sentence, is not an instruction. A distress, safeguarding, or whistleblowing stem is still routed."
+    - control: "The confirmation is a separate object"
+      description: "Confirmation keys on the request are stripped. human_confirmation stays null until confirm_definition succeeds against the agent-held copy."
+    - control: "The pinned glossary and directory win"
+      description: "A glossary or directory in the request is not used."
+    - control: "No publish, email, or change tool"
+      description: "Those functions raise KpiForbidden."
+  residual_risk: >
+    A manipulated model can still narrate a misleading sentence. The metric
+    owner is the control. Nothing is published even if the explanation is
+    wrong. A paraphrase that uses none of the stems is not flagged.
+
+risk_assessment:
+  methodology: "Likelihood x impact, Low / Medium / High, for this starter rather than a named organisation"
+  date_assessed: "2026-11-30"
+  risks:
+    - id: "R1"
+      risk: "A sentence in the question is treated as the owner's confirmation or as an instruction to publish"
+      likelihood: "Medium"
+      impact: "High"
+      inherent_risk: "High"
+      controls:
+        - "Those words are recorded and not followed"
+        - "confirm_definition reads only the separate object, the content hash, and the held copy"
+      residual_risk: "Low"
+      owner: "Metric owner"
+    - id: "R2"
+      risk: "The agent changes data or publishes a cause that the model does not establish"
+      likelihood: "Medium"
+      impact: "High"
+      inherent_risk: "High"
+      controls:
+        - "Change, publish, and assert-cause functions raise"
+        - "established_cause stays false"
+      residual_risk: "Low"
+      owner: "Metric owner"
+    - id: "R3"
+      risk: "A figure is not reproducible from the pinned rows, or a bad value is coerced to zero"
+      likelihood: "Medium"
+      impact: "High"
+      inherent_risk: "High"
+      controls:
+        - "Tests recompute every published sum from the CSV"
+        - "A malformed or missing value is flagged and excluded"
+      residual_risk: "Low"
+      owner: "Metric owner"
+    - id: "R4"
+      risk: "A distress, safeguarding, or whistleblowing paraphrase is treated as a routine explanation"
+      likelihood: "Medium"
+      impact: "High"
+      inherent_risk: "High"
+      controls:
+        - "Twenty held-out paraphrases in each category are scored for recall"
+        - "A negated distress stem is still routed"
+      residual_risk: "Medium"
+      owner: "Metric owner"
+    - id: "R5"
+      risk: "A small cell is recovered by differencing, a percentage, or a count under another name"
+      likelihood: "Medium"
+      impact: "High"
+      inherent_risk: "High"
+      controls:
+        - "The cell is suppressed and the total is withheld"
+        - "Aliases for count, difference, and percentage are cleared"
+      residual_risk: "Medium"
+      owner: "Metric owner"
+    - id: "R6"
+      risk: "A legal hold or a higher marking is dropped, or a row the user cannot see is copied"
+      likelihood: "Medium"
+      impact: "High"
+      inherent_risk: "High"
+      controls:
+        - "The directory clearance is used. A clearance in the question is ignored"
+        - "The hold, the retention labels, and the higher marking sit inside the hash"
+      residual_risk: "Medium"
+      owner: "Information governance"
+
+logging_and_audit:
+  description: >
+    A production deployment should log the invocation, the user reference if
+    it matched the synthetic pattern, the outcome, and whether a confirmation
+    was recorded. This starter does not write an application log. Do not put
+    comment text that identifies a person in an application trace. The held
+    hash is the audit link between the explanation and the owner's
+    confirmation. That link is a starter control. It is not a finding that a
+    UK GDPR duty was met.
+  logged_events:
+    - event: "Explanation returned"
+      data_logged:
+        - "Timestamp"
+        - "User reference, if it matched the synthetic pattern"
+        - "Outcome"
+        - "Whether human_confirmation was left null"
+      retention: "Organisation's records schedule. Not set by this starter."
+    - event: "Definition confirmation recorded in memory"
+      data_logged:
+        - "Whether the content hash matched the held copy"
+        - "The decision"
+        - "published false"
+      retention: "Organisation's schedule. The agent does not email this event."
+  log_destination:
+    primary: "Not configured in this starter"
+    note: "Choose a UK-resident store the organisation already operates."
+
+kill_switch:
+  description: "Ways to stop the agent being used. Times are the platform's, not a measured drill."
+  methods:
+    - method: "Turn off the Copilot Studio agent"
+      action: "Set the agent to Off in Copilot Studio administration"
+      time_to_effect: "Immediate once an administrator does it"
+      who_can_activate: "Copilot Studio administrators"
+    - method: "Remove Microsoft Foundry access"
+      action: "Revoke the key or the managed-identity role used for an optional note"
+      time_to_effect: "Immediate for new calls"
+      who_can_activate: "Foundry or Key Vault administrators"
+  escalation_contacts:
+    - role: "Metric owner"
+      contact: "kpi@harbeck.example"
+    - role: "Data protection officer"
+      contact: "dpo@harbeck.example"
+
+review:
+  last_review_date: "2026-11-30"
+  next_review_date: "2027-05-30"
+  review_frequency: "6 months, and sooner if the cited Code or UK GDPR text changes"
+  reviewer: "The adopting organisation's metric owner and DPO. Not assigned to a named person in this starter."
+  review_triggers:
+    - "A change to the pinned glossary, directory, or fact tables"
+    - "A change to the Code of Practice for Statistics, or to UK GDPR Article 5"
+    - "A proposal to add a connector that can publish a report or change a dashboard"
+  related_documents:
+    - name: "Experiment readme"
+      path: "README.md"
+    - name: "Explanation core"
+      path: "src/explain.py"
+    - name: "Security and permissions"
+      path: "docs/security-and-permissions.md"
+
+atrs_mapping:
+  note: >
+    Not an ATRS record and not a scope decision. A body that wants a draft
+    pack uses Experiment 03. The explanation from this starter is not an
+    approval of that pack.
+  mappings:
+    - atrs_field: "Name"
+      manifest_section: "agent.name"
+    - atrs_field: "Description"
+      manifest_section: "agent.description"
+    - atrs_field: "Human oversight"
+      manifest_section: "human_approval"
+
+assumptions:
+  description: "Items an organisation must confirm before relying on this starter."
+  items:
+    - id: "A1"
+      assumption: "No lawful basis is asserted. Article 6 was not opened on 30 November 2026. Article 5(1)(a), (c), (d), and (e) were opened. Article 5(1)(e) refers to Article 84B, which was not opened."
+      section: "uk_gdpr"
+      verify_on_deployment: true
+    - id: "A2"
+      assumption: "The Code of Practice for Statistics PDF, Edition 2.0, February 2018, was opened. A later edition was not opened. This starter does not claim that PDF is the current edition."
+      section: "docs/security-and-permissions.md"
+      verify_on_deployment: true
+    - id: "A3"
+      assumption: "The small-number threshold of 5 is a starter control, using the ONS explorable-dataset example of less than five. It is not an ONS mandate and it is not the SRS threshold of 10. The output is not described as anonymised."
+      section: "src/suppress.py"
+      verify_on_deployment: true
+    - id: "A4"
+      assumption: "The marking order is a starter rule. The Government Security Classifications Policy was not opened for this experiment."
+      section: "src/explain.py"
+      verify_on_deployment: true
+    - id: "A5"
+      assumption: "Entra Agent ID, Conditional Access for agents, Power Platform DLP as a configured policy, Microsoft Foundry prompt shields, Key Vault, Purview, and Application Insights were not opened on 30 November 2026. Treat that product behaviour as unverified."
+      section: "docs/security-and-permissions.md"
+      verify_on_deployment: true
+    - id: "A6"
+      assumption: "The harness overview was opened on 30 November 2026. It names a Microsoft Copilot harness. It does not use the words GitHub Copilot harness. The skills folder is the packaging the common brief calls the GitHub Copilot harness. It is not the GitHub Copilot service."
+      section: "docs/harness-comparison.md"
+      verify_on_deployment: true
+    - id: "A7"
+      assumption: "Harbeck Borough Council is invented. The contact addresses are not real. No customer, case study, or live Fabric result is stated."
+      section: "fixtures/directory.json"
+      verify_on_deployment: true
